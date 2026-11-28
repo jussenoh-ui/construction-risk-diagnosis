@@ -196,10 +196,10 @@ main.wizard{padding:0 0 96px}
 .kv .k .vv{font-size:15px;font-weight:800;margin-top:3px}
 /* matrix */
 .matrix-wrap{display:flex;justify-content:center;padding:8px 0}
-.matrix{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:100%;max-width:430px;aspect-ratio:1;gap:3px}
+.matrix{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:100%;max-width:430px;aspect-ratio:1;gap:3px}
 .cell{border-radius:2px;display:grid;place-items:center;position:relative;direction:ltr}
 .cell .mnum{font-family:var(--mono);font-size:9px;opacity:.55}
-.bubble{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;font-weight:600;background:#fff;box-shadow:0 2px 8px rgba(22,38,60,.18);position:absolute;animation:pop .4s ease both}
+.bubble{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;font-weight:600;background:#fff;box-shadow:0 2px 8px rgba(22,38,60,.18);position:absolute;inset:0;margin:auto;z-index:2;animation:pop .4s ease both}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .mx-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .mx-legend .li{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
@@ -231,7 +231,8 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
 /* print */
 @media print{
   body{background:#fff}
-  header.site,footer.site,.hero,.wizard .step,.flow,.rp-foot,.cta{display:none!important}
+  header.site,footer.site,.hero,.wizard .step:not(#step4),.flow,.rp-foot,.cta,.hazard{display:none!important}
+  #step4{display:block!important;margin-top:0}
   .report{display:block!important;margin-top:0}
   .rp-head{background:#fff;color:var(--ink);border:2px solid var(--ink)}
   .rp-head .meta h3,.rp-head .meta p span,.grade .lbl b{color:var(--ink)}
@@ -776,7 +777,8 @@ function buildReport(){
         <span class="body"><b>${a.f}</b> — 대상: ${a.q}<span class="cat">${a.ph} 공정 · ${CATS[a.c].name} · 중요도 ${a.s} — 즉시조치 권고</span></span></li>`;
     });
   }
-  // 완료 배지
+  // 리포트 표시
+  $('#report').classList.add('show');
   $$('.check-panel,.step-nav').forEach(el=>el.style.display='');
 }
 </script>
