@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건설공사 위험요소 AI 진단 · Construction Risk Diagnostics</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDF0F4;
+  --panel:#FFFFFF;
+  --ink:#16263C;
+  --ink-soft:#51627A;
+  --line:#D4DBE4;
+  --blue:#1F4E79;
+  --blue-deep:#12314D;
+  --amber:#F5A800;
+  --amber-ink:#8A5E00;
+  --red:#D64545;
+  --green:#2F8A5B;
+  --grid:rgba(31,78,121,.07);
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-font-smoothing:antialiased;line-height:1.55;word-break:keep-all;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,#16263C 0 14px,#F5A800 14px 28px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* ---------- header ---------- */
+header.site{background:var(--blue-deep);color:#fff}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:38px;height:38px;border:2px solid var(--amber);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:15px;color:var(--amber)}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.brand .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#9FB4CC;text-transform:uppercase}
+header.site nav{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#9FB4CC;display:flex;gap:20px}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 56px;position:relative;overflow:hidden}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--blue);text-transform:uppercase;border:1px solid var(--line);background:#fff;padding:7px 14px;margin-bottom:26px}
+.hero .eyebrow::before{content:"";width:8px;height:8px;background:var(--amber);display:inline-block}
+.hero h2{font-size:clamp(30px,4.6vw,50px);font-weight:800;letter-spacing:-.035em;line-height:1.18;max-width:640px}
+.hero h2 em{font-style:normal;color:var(--blue);border-bottom:6px solid var(--amber)}
+.hero p.lede{margin-top:20px;max-width:560px;color:var(--ink-soft);font-size:16.5px}
+.hero .specs{display:flex;gap:0;margin-top:40px;border:1px solid var(--line);background:#fff;max-width:640px}
+.hero .spec{flex:1;padding:16px 20px;border-right:1px solid var(--line)}
+.hero .spec:last-child{border-right:none}
+.hero .spec .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase}
+.hero .spec .v{font-size:19px;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+.hero .spec .v small{font-size:12px;font-weight:600;color:var(--ink-soft)}
+.cta{margin-top:36px;display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border:none;cursor:pointer;font-family:var(--sans);font-size:16.5px;font-weight:700;letter-spacing:-.01em;padding:17px 34px;transition:background .18s}
+.cta:hover{background:var(--blue)}
+.cta .arrow{font-family:var(--mono);color:var(--amber)}
+.hero figure{position:absolute;right:-60px;top:110px;width:380px;opacity:.94;display:none}
+@media(min-width:1100px){.hero figure{display:block}}
+
+/* ---------- wizard shell ---------- */
+main.wizard{padding:0 0 96px}
+.flow{display:flex;align-items:center;gap:0;border:1px solid var(--line);background:#fff;margin-top:-28px;position:relative;z-index:2}
+.flow .node{flex:1;padding:14px 18px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--line);min-width:0}
+.flow .node:last-child{border-right:none}
+.flow .n{font-family:var(--mono);font-size:11px;font-weight:600;width:24px;height:24px;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink-soft);flex:none}
+.flow .t{font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow .node.active{background:var(--blue-deep)}
+.flow .node.active .n{border-color:var(--amber);color:var(--amber)}
+.flow .node.active .t{color:#fff}
+.flow .node.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.step{display:none;margin-top:34px}
+.step.show{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.step-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.step-head h3{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.step-head .code{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-soft)}
+
+/* ---------- type cards ---------- */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.types{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.types{grid-template-columns:1fr}}
+.type-card{border:1.5px solid var(--line);background:#fff;padding:18px 16px 16px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s;font-family:var(--sans)}
+.type-card:hover{border-color:var(--blue);box-shadow:0 6px 18px rgba(22,38,60,.10);transform:translateY(-2px)}
+.type-card .code{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--blue)}
+.type-card .name{display:block;font-size:16.5px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.type-card .desc{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.type-card .sevbar{display:flex;gap:3px;margin-top:14px}
+.type-card .sevbar i{height:4px;flex:1;background:var(--line)}
+.type-card .sevbar i.on{background:var(--amber)}
+.type-card.sel{border-color:var(--ink);outline:2px solid var(--amber);outline-offset:-1.5px}
+
+/* ---------- phase / scale ---------- */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.fields{grid-template-columns:1fr}}
+.field{border:1px solid var(--line);background:#fff;padding:18px}
+.field .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);padding:11px 14px;cursor:pointer;font-size:14px;font-weight:600;transition:border-color .13s}
+.opt:hover{border-color:var(--blue)}
+.opt .dot{width:14px;height:14px;border:2px solid var(--line);border-radius:50%;flex:none}
+.opt.sel{border-color:var(--ink)}
+.opt.sel .dot{border-color:var(--amber);background:var(--amber)}
+.opt .hint{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+.btn{border:none;cursor:pointer;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:-.01em;padding:14px 28px;display:inline-flex;align-items:center;gap:10px;transition:background .16s,opacity .16s}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--blue)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn .mono{font-family:var(--mono);font-size:12px}
+
+/* ---------- checklist ---------- */
+.check-panel{border:1px solid var(--line);background:#fff}
+.check-panel .panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.check-panel .panel-top .sel-info{font-size:14px;font-weight:700}
+.check-panel .panel-top .sel-info .chip{font-family:var(--mono);font-size:11px;color:var(--blue);border:1px solid var(--line);padding:3px 8px;margin-right:8px}
+.prog{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.prog .bar{width:140px;height:5px;background:var(--line);position:relative}
+.prog .bar i{position:absolute;inset:0;right:100%;background:var(--amber);transition:right .2s}
+.qlist{padding:8px 0}
+.phase-h{display:flex;justify-content:space-between;align-items:center;padding:11px 22px 9px;background:#F4F6F9;border-bottom:1px solid #E6EAF0;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--blue)}
+.phase-h .cnt{color:var(--ink-soft);font-size:9.5px}
+.q{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:15px 22px;border-bottom:1px solid #E6EAF0}
+.q:last-child{border-bottom:none}
+.q .idx{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.q .qt{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.q .qt .sevtag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;margin-left:8px;padding:2px 7px;vertical-align:1px}
+.sevtag.s5{background:#F9DEDE;color:#9B2C2C}
+.sevtag.s4{background:#FBEAD0;color:#8A5E00}
+.sevtag.s3{background:#E4EAF2;color:var(--blue)}
+.q .ans{display:flex;gap:6px;flex:none}
+.ans button{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:-.01em;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);padding:7px 12px;cursor:pointer;transition:all .13s}
+.ans button:hover{border-color:var(--blue)}
+.ans button.on-ok{background:#E5F2EA;border-color:var(--green);color:#1E5E3E}
+.ans button.on-no{background:#F9DEDE;border-color:var(--red);color:#9B2C2C}
+.ans button.on-na{background:#EEF0F3;border-color:var(--ink-soft);color:var(--ink)}
+@media(max-width:760px){.q{grid-template-columns:24px 1fr}.q .ans{grid-column:1/-1;justify-content:flex-start;margin-top:8px}}
+.check-panel .panel-bottom{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
+.leg{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);letter-spacing:.06em}
+.leg b{color:#9B2C2C}
+
+/* ---------- analyzing ---------- */
+.analyze{display:none;border:1px solid var(--line);background:#fff;padding:52px 40px;text-align:center}
+.analyze.show{display:block}
+.analyze .badge{width:56px;height:56px;margin:0 auto 22px;border:2px solid var(--amber);display:grid;place-items:center}
+.analyze .badge i{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.analyze h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.analyze .task{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:10px;min-height:18px}
+.analyze .steps{max-width:380px;margin:26px auto 0;text-align:left}
+.analyze .steps div{font-size:13px;color:var(--ink-soft);padding:7px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between}
+.analyze .steps div.done{color:var(--green);font-weight:600}
+.analyze .steps div.done::after{content:"✓";font-family:var(--mono)}
+
+/* ---------- report ---------- */
+.report{display:none;margin-top:34px}
+.report.show{display:block;animation:rise .4s ease}
+.rp-head{background:var(--blue-deep);color:#fff;padding:30px 34px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.rp-head .meta .ey{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--amber)}
+.rp-head .meta h3{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.rp-head .meta p{font-size:13px;color:#9FB4CC;margin-top:6px}
+.rp-head .meta p span{color:#fff;font-weight:700}
+.grade{display:flex;align-items:center;gap:22px}
+.grade .num{font-family:var(--mono);font-size:64px;font-weight:600;line-height:1}
+.grade .lbl{font-size:12.5px;color:#9FB4CC;max-width:150px}
+.grade .lbl b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
+.stamp{border:2.5px solid currentColor;color:var(--amber);padding:8px 18px;font-weight:800;font-size:19px;letter-spacing:.06em;transform:rotate(-4deg);font-family:var(--sans)}
+.rp-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;margin-top:14px}
+@media(max-width:900px){.rp-grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:#fff}
+.card .ct{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.card .ct h4{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.card .ct .mono{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-soft)}
+.card .cb{padding:18px 22px}
+.score-strip{display:flex;align-items:baseline;gap:14px}
+.score-strip .big{font-family:var(--mono);font-size:44px;font-weight:600}
+.score-strip .of{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.gauge{height:10px;background:var(--line);margin-top:14px;position:relative}
+.gauge i{position:absolute;inset:0;background:linear-gradient(90deg,var(--green) 0%,var(--amber) 55%,var(--red) 100%)}
+.gauge .needle{position:absolute;top:-5px;width:3px;height:20px;background:var(--ink);left:0;transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.gauge-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);margin-top:6px;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:18px;border-top:1px solid var(--line)}
+.kv .k{padding:12px 8px 12px 0;border-right:1px solid var(--line)}
+.kv .k:last-child{border-right:none;padding-right:0}
+.kv .k .kk{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase}
+.kv .k .vv{font-size:15px;font-weight:800;margin-top:3px}
+/* matrix */
+.matrix-wrap{display:flex;justify-content:center;padding:8px 0}
+.matrix{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:100%;max-width:430px;aspect-ratio:1;gap:3px}
+.cell{border-radius:2px;display:grid;place-items:center;position:relative;direction:ltr}
+.cell .mnum{font-family:var(--mono);font-size:9px;opacity:.55}
+.bubble{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;font-weight:600;background:#fff;box-shadow:0 2px 8px rgba(22,38,60,.18);position:absolute;inset:0;margin:auto;z-index:2;animation:pop .4s ease both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.mx-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.mx-legend .li{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.mx-legend .li i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.ax-label{font-family:var(--mono);font-size:10px;color:var(--ink-soft);text-align:center;margin-top:8px;letter-spacing:.08em}
+/* category bars */
+.cat-row{display:grid;grid-template-columns:120px 1fr 64px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cat-row:last-child{border-bottom:none}
+.cat-row .cn{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.cat-row .bar{height:9px;background:#EEF0F3;position:relative;overflow:hidden}
+.cat-row .bar i{position:absolute;inset:0;right:100%;transition:right .8s cubic-bezier(.2,.8,.2,1)}
+.cat-row .val{font-family:var(--mono);font-size:12px;text-align:right}
+@media(max-width:560px){.cat-row{grid-template-columns:88px 1fr 56px}}
+/* actions */
+.act-list{list-style:none}
+.act-list li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.act-list li:last-child{border-bottom:none}
+.act-list .rank{font-family:var(--mono);font-size:11px;font-weight:600;color:#9B2C2C}
+.act-list .cat{font-family:var(--mono);font-size:10px;color:var(--blue);display:block;margin-top:2px;letter-spacing:.08em}
+.act-list .body b{font-weight:700}
+.law{font-size:12.5px;color:var(--ink-soft)}
+.law li{margin:7px 0 7px 16px}
+.rp-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap;gap:14px}
+.rp-foot .note{font-size:11.5px;color:var(--ink-soft);max-width:560px}
+footer.site{background:var(--blue-deep);color:#9FB4CC;font-size:12px;padding:22px 0;margin-top:0}
+footer.site .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
+
+/* print */
+@media print{
+  body{background:#fff}
+  header.site,footer.site,.hero,.wizard .step:not(#step4),.flow,.rp-foot,.cta,.hazard{display:none!important}
+  #step4{display:block!important;margin-top:0}
+  .report{display:block!important;margin-top:0}
+  .rp-head{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .rp-head .meta h3,.rp-head .meta p span,.grade .lbl b{color:var(--ink)}
+  .rp-head .meta p{color:var(--ink-soft)}
+  .bubble{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#" style="color:inherit;text-decoration:none">
+      <div class="mark">安</div>
+      <div>
+        <h1>건설 리스크 진단</h1>
+        <div class="sub">Construction Risk Diagnostics</div>
+      </div>
+    </a>
+    <nav><span>RISK·MATRICS 5×5</span><span>산업안전보건법 기반</span></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">AI Risk Pre-Diagnosis Tool</span>
+    <h2>공사 유형만 고르면,<br>현장의 <em>숨은 위험요소</em>를 진단합니다</h2>
+    <p class="lede">8개 공종별로 중요도 상위 10개 항목만을 작업공정 순서대로 점검합니다. 답변만 하면 대표 유해위험요인을 매핑해 위험도 매트릭스와 즉시조치 목록을 진단 리포트로 제공합니다.</p>
+    <div class="specs">
+      <div class="spec"><div class="k">공사유형</div><div class="v">8 <small>공종</small></div></div>
+      <div class="spec"><div class="k">점검항목</div><div class="v">TOP10 <small>/공종</small></div></div>
+      <div class="spec"><div class="k">진단 시간</div><div class="v">2 <small>분</small></div></div>
+      <div class="spec"><div class="k">산출물</div><div class="v">A–D <small>등급</small></div></div>
+    </div>
+    <button class="cta" id="startBtn">진단 시작 <span class="arrow">▶</span></button>
+  </div>
+  <figure>
+    <svg viewBox="0 0 380 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="30" y="40" width="320" height="230" stroke="#1F4E79" stroke-width="1.5" fill="#fff"/>
+      <rect x="30" y="40" width="320" height="230" fill="url(#hatch)"/>
+      <defs><pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14L14 0" stroke="rgba(31,78,121,.15)" stroke-width="1"/></pattern></defs>
+      <path d="M60 250 L60 120 L140 120 L140 250" stroke="#1F4E79" stroke-width="2.5" fill="none"/>
+      <path d="M140 120 L200 70 L290 70 L290 250" stroke="#1F4E79" stroke-width="2.5" fill="none"/>
+      <rect x="55" y="238" width="250" height="12" fill="#F5A800"/>
+      <circle cx="200" cy="150" r="9" stroke="#D64545" stroke-width="2.5" fill="none"/>
+      <path d="M200 163 L200 178" stroke="#D64545" stroke-width="2.5"/>
+      <path d="M60 250 L330 250" stroke="#1F4E79" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="62" y="272" font-family="monospace" font-size="11" fill="#51627A">FIG.1 — SITE RISK MAP</text>
+    </svg>
+  </figure>
+</section>
+
+<main class="wizard">
+  <div class="wrap">
+    <div class="flow" id="flow">
+      <div class="node active" data-n="1"><span class="n">1</span><span class="t">공사유형</span></div>
+      <div class="node" data-n="2"><span class="n">2</span><span class="t">현장 조건</span></div>
+      <div class="node" data-n="3"><span class="n">3</span><span class="t">진단 체크리스트</span></div>
+      <div class="node" data-n="4"><span class="n">4</span><span class="t">진단 리포트</span></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="step" id="step1">
+      <div class="step-head">
+        <h3>어떤 공사를 진단하시겠습니까?</h3>
+        <span class="code">SELECT — WORK TYPE</span>
+      </div>
+      <div class="types" id="typeGrid"></div>
+      <div class="step-nav">
+        <span></span>
+        <button class="btn btn-primary" id="toStep2" disabled>다음 — 현장 조건 <span class="mono">→</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" id="step2">
+      <div class="step-head">
+        <h3>현장 조건을 선택해 주세요</h3>
+        <span class="code">SITE — CONDITIONS</span>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="lab">공사 단계</div>
+          <div class="opts" id="phaseOpts">
+            <div class="opt" data-v="착공준비·가설공사"><span class="dot"></span>착공준비 · 가설공사</div>
+            <div class="opt sel" data-v="주요공사(골조·굴착 등)"><span class="dot"></span>주요공사 (골조 · 굴착 등)</div>
+            <div class="opt" data-v="마감·마무리공사"><span class="dot"></span>마감 · 마무리공사</div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="lab">상시 근로자 규모</div>
+          <div class="opts" id="scaleOpts">
+            <div class="opt" data-v="소규모" data-h="0"><span class="dot"></span>소규모 <span class="hint">&lt; 20명</span></div>
+            <div class="opt sel" data-v="중규모" data-h="1"><span class="dot"></span>중규모 <span class="hint">20–100명</span></div>
+            <div class="opt" data-v="대규모" data-h="2"><span class="dot"></span>대규모 <span class="hint">&gt; 100명</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" data-back="1">← 공사유형</button>
+        <button class="btn btn-primary" id="toStep3">다음 — 체크리스트 <span class="mono">→</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" id="step3">
+      <div class="step-head">
+        <h3>현장 관리 상태를 진단해 주세요</h3>
+        <span class="code" id="step3Code">CHECKLIST</span>
+      </div>
+      <div class="check-panel">
+        <div class="panel-top">
+          <div class="sel-info" id="selInfo"></div>
+          <div class="prog"><span id="progText">0 / 0</span><span class="bar"><i id="progBar"></i></span></div>
+        </div>
+        <div class="qlist" id="qList"></div>
+        <div class="panel-bottom">
+          <span class="leg">작업공정 순서 점검 · 미흡 = <b>위험요소로 산정</b> (중요도 가중)</span>
+          <button class="btn btn-primary" id="runDiag" disabled>AI 진단 실행 <span class="mono">▶</span></button>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" data-back="2">← 현장 조건</button>
+        <span></span>
+      </div>
+      <div class="analyze" id="analyze">
+        <div class="badge"><i></i></div>
+        <h3>현장 데이터 분석 중</h3>
+        <div class="task" id="aiTask">초기화...</div>
+        <div class="steps" id="aiSteps"></div>
+      </div>
+    </section>
+
+    <!-- STEP 4 : REPORT -->
+    <section class="step" id="step4">
+      <div class="report" id="report">
+        <div class="rp-head">
+          <div class="meta">
+            <div class="ey">DIAGNOSTIC REPORT — <span class="mono" id="rpId"></span></div>
+            <h3>건설공사 위험요소 진단 리포트</h3>
+            <p id="rpMeta"></p>
+          </div>
+          <div class="grade">
+            <div class="num" id="gradeNum">B</div>
+            <div class="lbl"><b id="gradeName"></b><span id="gradeDesc"></span></div>
+            <div class="stamp" id="stamp"></div>
+          </div>
+        </div>
+        <div class="rp-grid">
+          <div class="card">
+            <div class="ct"><h4>종합 위험도 점수</h4><span class="mono">OVERALL — RISK</span></div>
+            <div class="cb">
+              <div class="score-strip"><span class="big" id="scoreBig">0</span><span class="of">/ 100 점 (점수 높을수록 위험)</span></div>
+              <div class="gauge"><i></i><span class="needle" id="needle"></span></div>
+              <div class="gauge-scale"><span>0 A·양호</span><span>25 C·미흡</span><span>50 D·위험</span></div>
+              <div class="kv">
+                <div class="k"><div class="kk">진단항목</div><div class="vv" id="kItems">-</div></div>
+                <div class="k"><div class="kk">미흡(위험요소)</div><div class="vv" id="kNo" style="color:var(--red)">-</div></div>
+                <div class="k"><div class="kk">최대 위험 유형</div><div class="vv" id="kTop">-</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><h4>위험도 매트릭스</h4><span class="mono">5 × 5</span></div>
+            <div class="cb">
+              <div class="matrix-wrap"><div class="matrix" id="matrix"></div></div>
+              <div class="ax-label">수평 = 발생 가능성 · 수직 = 중대성</div>
+              <div class="mx-legend" id="mxLegend"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct"><h4>재해유형별 위험도</h4><span class="mono">BY — HAZARD</span></div>
+            <div class="cb" id="catBars"></div>
+          </div>
+          <div class="card">
+            <div class="ct"><h4>우선 개선조치</h4><span class="mono">PRIORITY — ACTIONS</span></div>
+            <div class="cb"><ul class="act-list" id="actList"></ul></div>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <div class="ct"><h4>법적 근거 및 참고 기준</h4><span class="mono">LEGAL — BASIS</span></div>
+            <div class="cb">
+              <ul class="law">
+                <li><b>산업안전보건법</b> — 제36조(위험성평가), 제38조(안전조치), 제39조(안전보건관리책임자 등), 제71조(재해조사)</li>
+                <li><b>산업안전보건규칙</b> — 제237조(작업발판), 제245조(개구부 등 방호조치), 제258조(굴착 작업 시 준수사항), 제297조(터널 굴착 작업), 제380조(밀폐공간 작업)</li>
+                <li><b>산업안전보건기준에 관한 규칙</b> 및 <b>건설공사표준시방서(안전시공과)</b>, 고용노동부「대표 유해위험요인표」</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="rp-foot">
+          <span class="note">본 리포트는 체크리스트 응답에 기반한 사전 진단 참고자료입니다. 법적 책임을 대체하지 않으며, 실제 시공 전 안전관리자·안전보건공단 등 전문기관의 위험성평가를 갈음하지 않습니다.</span>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-ghost" onclick="location.reload()">새 진단</button>
+            <button class="btn btn-primary" onclick="window.print()">리포트 인쇄 / PDF 저장</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="hazard"></div>
+<footer class="site">
+  <div class="wrap">
+    <span>건설 리스크 진단 · AI Risk Pre-Diagnosis</span>
+    <span class="mono">CHECKLIST v2.0 · 8 TYPES × TOP-10 BY CRITICALITY</span>
+  </div>
+</footer>
+<script>
+"use strict";
+/* ================= 데이터: 재해유형 카테고리 ================= */
+const CATS = {
+  fall:   {name:'추락',      code:'추', color:'#D64545'},
+  drop:   {name:'낙하·충돌', code:'낙', color:'#E07B39'},
+  col:    {name:'붕괴·깔림', code:'붕', color:'#8E44AD'},
+  elec:   {name:'감전',      code:'감', color:'#B8860B'},
+  mach:   {name:'기계·교통', code:'기', color:'#1F6FA8'},
+  fire:   {name:'화재·폭발', code:'화', color:'#C24242'},
+  asph:   {name:'질식·중독', code:'질', color:'#3A7D5D'},
+  admin:  {name:'일반관리',  code:'관', color:'#51627A'}
+};
+
+/* ===== 데이터: 공사유형별 "중요도 TOP-10" 체크리스트 =====
+   작업공정 순서(ph)대로 배열 · s=중요도(중대도 1~5) · f=미흡 시 즉시조치 */
+const TYPES = [
+ {id:'civil', code:'CIV', name:'토목공사', desc:'도로 · 교량 · 굴착 · 사면', items:[
+  {ph:'가설·준비', q:'위험성평가를 실시하고 그 결과를 근로자에게 공지했습니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'가설·준비', q:'가설도로·통로와 안전표지가 작업에 앞서 확보되어 있습니까?', c:'fall', s:4, f:'미확보 구간 통행 차단 후 가설시설 선행 실시'},
+  {ph:'굴착·사면', q:'굴착사면 기울기가 준용되고 흙막이 지보공이 점검됩니까?', c:'col', s:5, f:'사면 하부 접근 통제, 붕괴징후 발견 시 즉시 대피 (산안규칙 §258)'},
+  {ph:'굴착·사면', q:'굴착면 상부·측방의 유수 및 침투수 배치 조치가 되어 있습니까?', c:'col', s:3, f:'배수로 재시공 및 양수펌프 추가 배치'},
+  {ph:'굴착·사면', q:'사면 상단 방호울타리 설치와 균열·융기 관측이 이루어집니까?', c:'drop', s:4, f:'상단 반경 내 출입금지, 징후 발견 시 인근 작업중지'},
+  {ph:'기초·구조', q:'교량 등 고소작업대에 안전난간과 이동통로가 설치되어 있습니까?', c:'fall', s:5, f:'해당 구간 작업중지, 난간·통로 설치 후 재개 (산안규칙 §237)'},
+  {ph:'장비·운반', q:'차량계 건설기계의 후방카메라·후방경보기가 작동합니까?', c:'mach', s:4, f:'고장 장비 운전 금지, 유도원 배치 후 재작업'},
+  {ph:'장비·운반', q:'토사 반출 구간에 교통통제와 유도원이 배치됩니까?', c:'mach', s:4, f:'반출로 진입 통제소 설치 및 유도원 배치'},
+  {ph:'마무리', q:'전기 기계기구의 접지·누전차단기 설치 및 시험이 되고 있습니까?', c:'elec', s:4, f:'미시험 회로 즉시 차단 후 접지·누전차단기 시험'},
+  {ph:'마무리', q:'화기작업 허가제 운영과 소화기 비치가 적절합니까?', c:'fire', s:4, f:'허가 없는 화기작업 전면 중지, 화재감시자 배치'}
+ ]},
+ {id:'bldg', code:'BLD', name:'건축공사', desc:'철근콘크리트 · 골조 · 마감', items:[
+  {ph:'가설·준비', q:'위험성평가 공지와 TBM·안전보건교육이 정상적으로 이루어집니까?', c:'admin', s:5, f:'미실시 일자 재교육 실시 및 서명 결격자 보완 (산안법 §36)'},
+  {ph:'가설·준비', q:'자재 수직운반용 인양기구(리프트·달고다)가 점검됩니까?', c:'drop', s:4, f:'하중 이상·미점검 기구 운전 중지'},
+  {ph:'동바리·거푸집', q:'동바리·지보공 시공계획서가 승인대로 설치되어 있습니까?', c:'col', s:5, f:'계획서 대비 미비 부분 보강 전 타설작업 중지'},
+  {ph:'동바리·거푸집', q:'거푸집 동바리 철거 전에 안전확인(순환강도)이 이루어집니까?', c:'col', s:5, f:'철거 즉시 중지, 확인 후 재개'},
+  {ph:'골조', q:'개구부·측단에 1.8m 안전난간이 설치되어 있습니까?', c:'fall', s:5, f:'미설치 개구부 즉시 방호조치(난간 또는 덮개) (산안규칙 §245)'},
+  {ph:'골조', q:'작업발판과 안전선표가 적정하게 설치·유지됩니까?', c:'fall', s:4, f:'해체된 발판 즉시 복원, 통로 재지정'},
+  {ph:'고소·마감', q:'고소 작업자의 이동·작업 반경에 추락방지 설비가 있습니까?', c:'fall', s:5, f:'설비 부족 구간 작업중지 및 설비 증설'},
+  {ph:'고소·마감', q:'승강설비(자재리프트·승강기) 하부 출입금지 조치가 되어 있습니까?', c:'drop', s:4, f:'하부 통로 차단 및 우회통로 안내'},
+  {ph:'고소·마감', q:'용제류(도료·접착제) 취급 구역의 화기관리가 되고 있습니까?', c:'fire', s:3, f:'화기 원천 차단, 환기 및 방화구획 확인'},
+  {ph:'고소·마감', q:'안전모·안전화 등 개인보호구 착용 상태가 유지됩니까?', c:'admin', s:4, f:'미착용자 즉시 퇴출 조치 후 보호구 재지급·점검'}
+ ]},
+ {id:'steel', code:'STL', name:'철골공사', desc:'철골조립 · 용접 · 인양', items:[
+  {ph:'가설·준비', q:'위험성평가 공지와 TBM이 정상적으로 이루어집니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'인양', q:'크레인 인양작업 계획에 따라 신호수가 배치됩니까?', c:'drop', s:5, f:'신호수 없는 인양 즉시 중지'},
+  {ph:'조립', q:'철골 부재의 임시고정(볼트·용접) 상태가 확인됩니까?', c:'col', s:5, f:'미고정 부재 상부 접근 금지 후 즉시 고정'},
+  {ph:'조립', q:'강판 스팬 단면의 미개통부에 방호조치가 되어 있습니까?', c:'fall', s:5, f:'개통부 즉시 방호울타리·덮개 설치'},
+  {ph:'조립', q:'철골 작업자의 안전벨트(감속줄 포함) 착용이 확실히 이루어집니까?', c:'fall', s:5, f:'미착용자 작업 배제 및 지정 걸이못 설치'},
+  {ph:'조립', q:'경량형 작업발판이 안전하게 설치되어 있습니까?', c:'fall', s:4, f:'전도 위험 발판 교체 및 고정재 보강'},
+  {ph:'용접', q:'용접 작업 시 화재감시자 배치와 불티 방지 조치가 됩니까?', c:'fire', s:4, f:'감시자 배치 전 용접작업 중지'},
+  {ph:'용접', q:'고압가스 용기의 보관·운반이 기준에 맞습니까?', c:'fire', s:4, f:'전도 방지 조치 및 열원 이격 재배치'},
+  {ph:'용접', q:'철골 조립 시 상·하부 동시작업이 금지되어 있습니까?', c:'drop', s:4, f:'동시작업 구간 작업순서 재조정'},
+  {ph:'인양', q:'인양 하부의 출입통제와 신호체계가 유지됩니까?', c:'drop', s:4, f:'하부 통제구역 설정, 인원 정리 후 인양 재개'}
+ ]},
+ {id:'tunnel', code:'TUN', name:'터널·지하공사', desc:'발파 · 지보 · 환기', items:[
+  {ph:'가설·준비', q:'대피통로와 비상연락체계가 확보되어 있습니까?', c:'admin', s:5, f:'막힌 대피로 즉시 확보, 연락체계 점검'},
+  {ph:'준비·계측', q:'위험성평가를 실시하고 그 결과를 근로자에게 공지했습니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'굴착', q:'계측관리(내공변위·천공침하)가 실시·분석됩니까?', c:'col', s:5, f:'기준 초과 시 작업중지 및 보강공법 검토'},
+  {ph:'굴착', q:'굴착 전단면과 지보패턴이 설계대로 시공됩니까?', c:'col', s:5, f:'설계 이탈 구간 굴착 중지, 설계기술자 확인'},
+  {ph:'발파', q:'화약류 취급·발파 관리가 기준에 맞습니까?', c:'fire', s:5, f:'이상 발견 시 발파 전면 중지, 책임자 확인'},
+  {ph:'지보', q:'천정·측벽의 균열·스케일(떨어짐 징후)을 관찰합니까?', c:'drop', s:4, f:'떨어짐 징후부 순찰 강화 및 로크볼트 보강'},
+  {ph:'지보', q:'굴착면수 분출 등 이상 징후를 모니터링합니까?', c:'col', s:5, f:'급류·수압 이상 시 전원 대피 및 사면 확인'},
+  {ph:'환기·비상', q:'터널 내 환기와 유해가스(O₂·CO) 측정이 이루어집니까?', c:'asph', s:5, f:'농도 초과 구간 즉시 대피 후 강제 환기 (산안규칙 §297)'},
+  {ph:'환기·비상', q:'터널 내 조명과 통행로가 확보되어 있습니까?', c:'admin', s:3, f:'암부 조명 즉시 보완 및 통로 재정비'},
+  {ph:'환기·비상', q:'터널 내 장비의 후방경보기·유도체계가 작동합니까?', c:'mach', s:4, f:'고장 장비 운전 금지, 유도원 배치 후 재작업'}
+ ]},
+ {id:'elec', code:'ELE', name:'전기공사', desc:'배전 · 충전부 · 절연', items:[
+  {ph:'가설·준비', q:'위험성평가를 실시하고 작업허가제를 운영합니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'차단·검전', q:'작업 전 정전 확인과 잔류전하 방전 조치가 이루어집니까?', c:'elec', s:5, f:'미확인 작업 중지, 검전·방전 후 재개'},
+  {ph:'차단·검전', q:'정전작업 절차에 따라 활선근로자 작업허가를 받습니까?', c:'elec', s:5, f:'무허가 활선작업 즉시 중지'},
+  {ph:'작업', q:'절연장갑·절연방벽 등 절연보호구가 사용됩니까?', c:'elec', s:5, f:'보호구 미착용 작업 즉시 중지 후 보호구 착용'},
+  {ph:'작업', q:'충전부에 방호조치(덮개·방벽)와 접지가 되어 있습니까?', c:'elec', s:5, f:'충전부 노출 구간 접근 통제 후 방호조치'},
+  {ph:'작업', q:'배전선 근접작업 시 이격거리가 유지됩니까?', c:'elec', s:5, f:'이격거리 미달 시 인양장비 이동 금지, 특별감시자 배치'},
+  {ph:'작업', q:'누전차단기가 설치되고 주기 시험됩니까?', c:'elec', s:4, f:'미작동 차단기 즉시 교환'},
+  {ph:'작업', q:'이동전선의 손상·보호 관리가 되고 있습니까?', c:'elec', s:4, f:'손상 전선 즉시 교체 및 통로 보호관 설치'},
+  {ph:'복구', q:'케이블 통로가 표시되고 손상 여부가 점검됩니까?', c:'elec', s:3, f:'무표시 구간 표기 및 손상부 수리'},
+  {ph:'복구', q:'안전모·절연화 등 보호구 착용 상태가 유지됩니까?', c:'admin', s:4, f:'미착용자 즉시 퇴출 조치 후 보호구 재지급·점검'}
+ ]},
+ {id:'mech', code:'MEC', name:'기계·설비공사', desc:'배관 · 인양 · 밀폐공간', items:[
+  {ph:'가설·준비', q:'위험성평가를 실시하고 그 결과를 근로자에게 공지했습니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'동력차단', q:'동력차단(LOTO) 절차가 철저히 적용됩니까?', c:'mach', s:5, f:'잠금·태그 없는 정비작업 즉시 중지'},
+  {ph:'동력차단', q:'배관 내 잔류압력·유체의 방출 조치 후 작업합니까?', c:'mach', s:4, f:'잔압 확인 전 절단·분해 작업 금지'},
+  {ph:'해체·인양', q:'밀폐공간 출입관리(산소·유해가스 측정)가 이루어집니까?', c:'asph', s:5, f:'미측정 밀폐공간 출입 전면 금지 (산안규칙 §380)'},
+  {ph:'해체·인양', q:'인양기구(호이스트·체인블록)의 상태가 점검됩니까?', c:'drop', s:5, f:'마모·이상 기구 즉시 교체, 격리 보관'},
+  {ph:'해체·인양', q:'중장비 리깅작업 시 신호수가 지정되어 있습니까?', c:'mach', s:4, f:'신호수 배치 전 인양 작업 중지'},
+  {ph:'시험', q:'배관 내압시험의 시험압이 관리되고 있습니까?', c:'fire', s:4, f:'시험압 초과 즉시 감압 및 인원 대피'},
+  {ph:'시험', q:'냉매·연료 등 취급물질의 MSDS 비치와 환기가 됩니까?', c:'asph', s:3, f:'MSDS 미비치 즉시 비치, 환기 설비 가동'},
+  {ph:'시험', q:'고소 설비작업 시 작업발판·승강설비가 사용됩니까?', c:'fall', s:4, f:'사다리 대용 작업 금지, 발판 설치 후 작업'},
+  {ph:'마무리', q:'안전모·안전화 등 보호구 착용 상태가 유지됩니까?', c:'admin', s:4, f:'미착용자 즉시 퇴출 조치 후 보호구 재지급·점검'}
+ ]},
+ {id:'demo', code:'DEM', name:'해체·철거공사', desc:'구조물 해체 · 파쇄', items:[
+  {ph:'사전조사', q:'위험성평가와 해체공법 계획 수립이 이루어졌습니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'사전조사', q:'석면 등 유해물질 사전조사와 제거가 선행되었습니까?', c:'asph', s:4, f:'미제거 구역 작업 금지, 전문업체 제거'},
+  {ph:'공급차단', q:'전기·가스 등 공급 차단 확인이 되었습니까?', c:'elec', s:5, f:'차단 확인 전 해체작업 전면 중지'},
+  {ph:'공급차단', q:'잔류구조물의 안전진단(내력 확인)이 이루어졌습니까?', c:'col', s:5, f:'진단 전 잔류구조물 접근 금지'},
+  {ph:'해체', q:'해체공법과 해체순서(상부→하부)가 준수됩니까?', c:'col', s:5, f:'순서 이탈 즉시 중지, 공법 재검토'},
+  {ph:'해체', q:'기계해체 시 장비 작업반경 내 출입이 통제됩니까?', c:'mach', s:5, f:'작업반경 내 인원 즉시 대피, 통제구역 설정'},
+  {ph:'해체', q:'낙하물 방지망·비산방지시설이 설치되어 있습니까?', c:'drop', s:5, f:'미설치 구간 해체작업 중지 후 시설 설치'},
+  {ph:'해체', q:'비산먼지 방지 살수·방막 조치가 되고 있습니까?', c:'admin', s:3, f:'살수 주기 단축 및 방막재 추가 설치'},
+  {ph:'해체', q:'인접 구조물의 영향(침하·균열) 관측이 이루어집니까?', c:'col', s:4, f:'이상 징후 시 인접구조물 접근 통제'},
+  {ph:'정리', q:'안전모·안전화 등 보호구 착용 상태가 유지됩니까?', c:'admin', s:4, f:'미착용자 즉시 퇴출 조치 후 보호구 재지급·점검'}
+ ]},
+ {id:'land', code:'LND', name:'조경·잔토공사', desc:'식재 · 성토 · 잔토처리', items:[
+  {ph:'가설·준비', q:'위험성평가를 실시하고 그 결과를 근로자에게 공지했습니까?', c:'admin', s:5, f:'미실시 항목에 한해 즉시 실시·공지 (산안법 §36)'},
+  {ph:'준비·장비', q:'다지기·성토 장비의 작업경로가 지정되어 통제됩니까?', c:'mach', s:4, f:'무단 진입 구역 차단 및 경로 재지정'},
+  {ph:'준비·장비', q:'절단기·예초기 등 기계의 안전커버가 부착되어 있습니까?', c:'mach', s:4, f:'커버 탈거 기계 즉시 사용 중지'},
+  {ph:'적치·성토', q:'잔토 적치 높이와 사면각이 기준 이내입니까?', c:'col', s:4, f:'기준 초과 적체부 즉시 굴삭 제거'},
+  {ph:'적치·성토', q:'옥외 작업 시 기상변화(강풍·우천) 대비가 되어 있습니까?', c:'admin', s:3, f:'작업한계 풍속 기준 수립, 초과 시 중지'},
+  {ph:'적치·성토', q:'전기 기계기구의 접지·누전차단기 시험이 되고 있습니까?', c:'elec', s:4, f:'미시험 회로 즉시 차단 후 접지·누전차단기 시험'},
+  {ph:'식재·운반', q:'수목 식재·이식 시 낙하 통제조치가 되어 있습니까?', c:'drop', s:3, f:'인원 정리 후 인양, 지정 신호 사용'},
+  {ph:'식재·운반', q:'석재·화분 운반 시 리깅상태가 점검됩니까?', c:'drop', s:3, f:'운반로 정리 및 운반 중 하부 통제'},
+  {ph:'식재·운반', q:'살충제·농약 취급 시 보호구와 보관관리가 됩니까?', c:'asph', s:3, f:'보호구 착용 전 살포 중지, 보관함 잠금'},
+  {ph:'마무리', q:'안전모·안전화 등 보호구 착용 상태가 유지됩니까?', c:'admin', s:4, f:'미착용자 즉시 퇴출 조치 후 보호구 재지급·점검'}
+ ]}
+];
+
+/* ================= 상태 ================= */
+const state = {type:null, phase:'주요공사(골조·굴착 등)', scale:'중규모', scaleH:1, answers:{}};
+let currentItems = [];
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ================= 1단계: 공사유형 ================= */
+const typeGrid = $('#typeGrid');
+TYPES.forEach((t,i)=>{
+  const b = document.createElement('button');
+  b.className = 'type-card';
+  const avg = t.items.reduce((a,x)=>a+x.s,0)/t.items.length;
+  const lv = Math.round(avg);
+  b.innerHTML = `<span class="code">${t.code}-0${i+1} · 유해위험요인 ${t.items.length}건</span>
+    <span class="name">${t.name}</span><span class="desc">${t.desc}</span>
+    <span class="sevbar">${[1,2,3,4,5].map(n=>`<i class="${n<=lv?'on':''}"></i>`).join('')}</span>`;
+  b.addEventListener('click', ()=>{
+    $$('.type-card').forEach(c=>c.classList.remove('sel'));
+    b.classList.add('sel');
+    state.type = t;
+    $('#toStep2').disabled = false;
+  });
+  typeGrid.appendChild(b);
+});
+
+/* ================= 단계 이동 ================= */
+function setFlow(n){
+  $$('#flow .node').forEach(node=>{
+    const k = +node.dataset.n;
+    node.classList.toggle('active', k===n);
+    node.classList.toggle('done', k<n);
+  });
+}
+function showStep(n){
+  $$('.step').forEach(s=>s.classList.remove('show'));
+  $('#step'+n).classList.add('show');
+  setFlow(n);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('#startBtn').addEventListener('click', ()=>{ showStep(1); });
+/* 홈페이지에서 진입: ?type=civil 또는 ?start=1 */
+(function(){
+  const p = new URLSearchParams(location.search);
+  const tid = p.get('type');
+  if(!tid && !p.get('start')) return;
+  showStep(1);
+  const idx = TYPES.findIndex(t=>t.id===tid);
+  if(idx>-1){ const card = $$('.type-card')[idx]; if(card) card.click(); }
+  setTimeout(()=>{ const f=$('#flow'); window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-24,behavior:'smooth'}); },60);
+})();
+$('#toStep2').addEventListener('click', ()=> showStep(2));
+$('#toStep3').addEventListener('click', ()=>{ buildChecklist(); showStep(3); });
+$$('.btn-ghost[data-back]').forEach(b=> b.addEventListener('click', ()=> showStep(+b.dataset.back)));
+
+/* ================= 2단계: 현장 조건 ================= */
+$('#phaseOpts').addEventListener('click', e=>{
+  const o = e.target.closest('.opt'); if(!o) return;
+  $$('#phaseOpts .opt').forEach(x=>x.classList.remove('sel'));
+  o.classList.add('sel'); state.phase = o.dataset.v;
+});
+$('#scaleOpts').addEventListener('click', e=>{
+  const o = e.target.closest('.opt'); if(!o) return;
+  $$('#scaleOpts .opt').forEach(x=>x.classList.remove('sel'));
+  o.classList.add('sel'); state.scale = o.dataset.v; state.scaleH = +o.dataset.h;
+});
+
+/* ================= 3단계: 체크리스트 ================= */
+function buildChecklist(){
+  const t = state.type;
+  currentItems = t.items; /* 중요도 TOP-10, 작업공정 순서 정렬 완료 */
+  state.answers = {};
+  $('#step3Code').textContent = `${t.code} — ${t.name} · 중요도 TOP ${currentItems.length}`;
+  $('#selInfo').innerHTML = `<span class="chip">${t.code}</span>${t.name} · ${state.phase} · ${state.scale}현장`;
+  const list = $('#qList'); list.innerHTML='';
+  const phases = [...new Set(currentItems.map(x=>x.ph))];
+  let curPh = '';
+  currentItems.forEach((it,i)=>{
+    if(it.ph!==curPh){
+      curPh = it.ph;
+      const pi = phases.indexOf(it.ph)+1;
+      const cnt = currentItems.filter(x=>x.ph===it.ph).length;
+      const hd = document.createElement('div');
+      hd.className='phase-h';
+      hd.innerHTML = `<span>공정 P${pi} · ${it.ph}</span><span class="cnt">${cnt} ITEMS</span>`;
+      list.appendChild(hd);
+    }
+    const row = document.createElement('div');
+    row.className='q';
+    row.innerHTML = `<span class="idx">${String(i+1).padStart(2,'0')}</span>
+      <span class="qt">${it.q}<span class="sevtag s${it.s}">중요도 ${it.s}</span></span>
+      <span class="ans">
+        <button data-a="ok" data-i="${i}">이행</button>
+        <button data-a="no" data-i="${i}">미흡</button>
+        <button data-a="na" data-i="${i}">해당없음</button>
+      </span>`;
+    list.appendChild(row);
+  });
+  updateProg();
+}
+$('#qList').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  const i = +btn.dataset.i, a = btn.dataset.a;
+  state.answers[i] = a;
+  const wrap = btn.parentElement;
+  wrap.querySelectorAll('button').forEach(b=>b.className='');
+  btn.className = a==='ok'?'on-ok':a==='no'?'on-no':'on-na';
+  updateProg();
+});
+function updateProg(){
+  const total = currentItems.length;
+  const done = Object.keys(state.answers).length;
+  $('#progText').textContent = `${done} / ${total}`;
+  $('#progBar').style.right = (100 - done/total*100) + '%';
+  $('#runDiag').disabled = done < total;
+}
+
+/* ================= 진단 실행 ================= */
+$('#runDiag').addEventListener('click', runDiagnosis);
+const AI_STEPS = ['대표 유해위험요인 매핑 중', '재해유형별 중대성·가능성 산정 중', '위험도 매트릭스(5×5) 구성 중', '우선 개선조치 도출 중', '리포트 작성 중'];
+function runDiagnosis(){
+  $$('.check-panel,.step-nav').forEach(el=>el.style.display='none');
+  const an = $('#analyze'); an.classList.add('show');
+  const st = $('#aiSteps');
+  st.innerHTML = AI_STEPS.map(s=>`<div>${s}</div>`).join('');
+  let i = 0;
+  const tick = ()=>{
+    if(i>0) st.children[i-1].classList.add('done');
+    if(i<AI_STEPS.length){ $('#aiTask').textContent = AI_STEPS[i] + '...'; i++; setTimeout(tick, 420); }
+    else { an.classList.remove('show'); buildReport(); showStep(4); }
+  };
+  tick();
+}
+
+/* ================= 리포트 생성 ================= */
+function riskLevel(x,y){ const v=x*y; return v>=20?['#E08D8D','red']:v>=12?['#F2C879','orange']:v>=6?['#F7E7A8','yellow']:['#BFDCC4','green']; }
+function buildReport(){
+  const t = state.type;
+  const answered = currentItems.map((it,i)=>({...it, a:state.answers[i]}));
+  const valid = answered.filter(x=>x.a!=='na');
+  const noItems = valid.filter(x=>x.a==='no');
+  const maxSum = valid.reduce((a,x)=>a+x.s,0);
+  const riskSum = noItems.reduce((a,x)=>a+x.s,0);
+  const score = maxSum? Math.round(riskSum/maxSum*100) : 0;
+  // 등급
+  let g,gn,gd;
+  if(score<10){g='A';gn='양호';gd='현행 관리상태 유지';}
+  else if(score<25){g='B';gn='보통';gd='부분 개선 필요';}
+  else if(score<45){g='C';gn='미흡';gd='즉시 개선 필요';}
+  else {g='D';gn='위험';gd='작업 중지 및 전면 재점검';}
+  const gcol = g==='A'?'var(--green)':g==='B'?'var(--amber)':g==='C'?'#E07B39':'var(--red)';
+  $('#gradeNum').textContent = g; $('#gradeNum').style.color = gcol;
+  $('#gradeName').textContent = gn; $('#gradeDesc').textContent = gd;
+  $('#stamp').textContent = g+'등급';
+  // 메타
+  const d = new Date();
+  const ymd = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  $('#rpId').textContent = `CRD-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;
+  $('#rpMeta').innerHTML = `진단대상 <span>${t.name} (${t.desc})</span> · 공사단계 <span>${state.phase}</span> · 규모 <span>${state.scale}현장</span> · 진단일 <span>${ymd}</span>`;
+  // 점수
+  $('#scoreBig').textContent = score;
+  $('#kItems').textContent = valid.length + '건';
+  $('#kNo').textContent = noItems.length + '건';
+  $('#needle').style.left = 'min(max(0%,'+score+'%),99%)';
+  // 카테고리 집계
+  const cats = {};
+  valid.forEach(x=>{
+    cats[x.c] = cats[x.c] || {sum:0,max:0,noSum:0,noMax:0,n:0,no:0};
+    const c = cats[x.c]; c.sum += x.s; c.max = Math.max(c.max,x.s); c.n++;
+    if(x.a==='no'){ c.noSum += x.s; c.noMax = Math.max(c.noMax,x.s); c.no++; }
+  });
+  // 최대 위험 유형
+  let topName='-';
+  const ranked = Object.entries(cats).map(([k,v])=>({k, pct: v.sum? Math.round(v.noSum/v.sum*100):0, ...v}))
+    .filter(v=>v.pct>0).sort((a,b)=>b.pct-a.pct);
+  if(ranked.length) topName = CATS[ranked[0].k].name;
+  $('#kTop').textContent = topName;
+  // 매트릭스
+  const mx = $('#matrix'); mx.innerHTML='';
+  for(let y=5;y>=1;y--) for(let x=1;x<=5;x++){
+    const [bg] = riskLevel(x,y);
+    const cell = document.createElement('div');
+    cell.className='cell'; cell.style.background=bg;
+    cell.innerHTML = `<span class="mnum">${x*y}</span>`;
+    mx.appendChild(cell);
+  }
+  const legend = $('#mxLegend'); legend.innerHTML='';
+  ranked.forEach(({k,...v},idx)=>{
+    const like = Math.min(5, 1 + Math.round(v.pct/20));
+    const sev = Math.max(1, v.noMax);
+    const bubble = document.createElement('span');
+    bubble.className='bubble';
+    bubble.style.gridColumn = like; bubble.style.gridRow = 6-sev;
+    bubble.style.animationDelay = (idx*0.08)+'s';
+    bubble.textContent = CATS[k].code;
+    bubble.title = CATS[k].name + ' ' + v.pct + '%';
+    mx.appendChild(bubble);
+    legend.innerHTML += `<span class="li"><i style="border-color:${CATS[k].color}"></i>${CATS[k].code}·${CATS[k].name}</span>`;
+  });
+  if(!ranked.length) legend.innerHTML = '<span class="li">미흡 항목 없음 — 위험요소 미발생</span>';
+  // 재해유형별 바
+  const bars = $('#catBars'); bars.innerHTML='';
+  Object.keys(CATS).forEach(k=>{
+    const v = cats[k]; if(!v) return;
+    const pct = v.sum? Math.round(v.noSum/v.sum*100):0;
+    const col = pct>=45?'var(--red)':pct>=25?'#E07B39':pct>=10?'var(--amber)':'var(--green)';
+    bars.innerHTML += `<div class="cat-row"><span class="cn">${CATS[k].name}</span>
+      <span class="bar"><i style="right:${100-pct}%;background:${col};transition-delay:${Math.random()*.4}s"></i></span>
+      <span class="val" style="color:${col}">${pct}%</span></div>`;
+  });
+  // 우선조치
+  const acts = noItems.sort((a,b)=>b.s-a.s).slice(0,8);
+  const al = $('#actList'); al.innerHTML='';
+  if(!acts.length){
+    al.innerHTML = '<li><span class="rank">OK</span><span class="body">체크리스트 기준 미흡 항목이 없습니다. <b>현행 관리체계를 유지</b>하고 정기 위험성평가를 지속하십시오.</span></li>';
+  } else {
+    acts.forEach((a,i)=>{
+      al.innerHTML += `<li><span class="rank">P-${i+1}</span>
+        <span class="body"><b>${a.f}</b> — 대상: ${a.q}<span class="cat">${a.ph} 공정 · ${CATS[a.c].name} · 중요도 ${a.s} — 즉시조치 권고</span></span></li>`;
+    });
+  }
+  // 리포트 표시
+  $('#report').classList.add('show');
+  $$('.check-panel,.step-nav').forEach(el=>el.style.display='');
+}
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
