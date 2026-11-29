@@ -891,9 +891,10 @@ function buildChecklist(){
       hd.innerHTML = `<span>공정 P${pi} · ${it.ph}</span><span class="cnt">${cnt} ITEMS</span>`;
       list.appendChild(hd);
     }
+    it.qNo = 'Q'+String(i+1).padStart(2,'0');   /* 체크리스트 표시 번호와 리포트 근거 번호를 일치 */
     const row = document.createElement('div');
     row.className='q';
-    row.innerHTML = `<span class="idx">${String(i+1).padStart(2,'0')}</span>
+    row.innerHTML = `<span class="idx">${it.qNo.replace('Q','')}</span>
       <span class="qt">${it.q}<span class="sevtag s${it.s}">중요도 ${it.s}</span></span>
       <span class="ans">
         <button data-a="ok" data-i="${i}">이행</button>
@@ -1066,8 +1067,8 @@ function buildWhy(noItems, valid){
   }
   wr.textContent='P-1'; wt.textContent = `${top.q}`;
   $('#whyCond').innerHTML = `공종 <b>${t.name}</b> · 단계 <b>${state.phase}</b>(가중 ×${PHASE_BONUS[state.phase]}) · 규모 <b>${state.scale}</b> · <b>${COST_LABEL[state.cost]}</b> · <b>${state.role==='sub'?'하도급 수급인':'원도급'}</b>`;
-  const idx = currentItems.indexOf(top);
-  $('#whyResp').innerHTML = `<span class="q-ref">Q${String(idx+1).padStart(2,'0')}</span>"${top.q}" → <b style="color:#9B2C2C">미흡</b>`;
+  const idx = currentItems.findIndex(x=>x===top || (x.q===top.q && x.c===top.c));
+  $('#whyResp').innerHTML = `<span class="q-ref">${top.qNo || ('Q'+String(idx+1).padStart(2,'0'))}</span>"${top.q}" → <b style="color:#9B2C2C">미흡</b>`;
   $('#whyBasis').innerHTML = `중대성 <b>${top.s}/5</b>(재해유형: ${CATS[top.c].name}) × 발생가능성 <b>${Math.min(5,1+Math.round(noItems.length/Math.max(1,valid.length)*5))}/5</b>(미흡 비율 기반) — 우선순위는 <b>중요도 → 사후조치 긴급도</b> 순으로 판정`;
   const na = valid.filter(x=>x.a==='na');
   $('#whyOpen').innerHTML = na.length
@@ -1129,7 +1130,8 @@ function buildCCL(){
     v.innerHTML = `❓ <b>추가 확인 필요</b> — 상시근로자 <b>5인 이상</b>인지 확인하십시오. 중대재해처벌법은 2024.1.27.부터 공사금액·인원 제한 없이 <u>상시근로자 5인 미만</u>만 적용 제외됩니다 (법 §3). 5인 이상이면 이 현장도 적용 대상입니다.`;
   } else if(applied){
     v.className='ccl-verdict on';
-    v.innerHTML = `⚠ 중대재해처벌법 <u>적용 대상</u>입니다 — 상시근로자 5인 이상 사업 또는 사업장(공사금액 제한 없음, 2024.1.27. 시행, 법 §3). ${c!=='u20'?'공사금액 20억 이상이므로':'상시근로자 20인 이상이므로'} 의문의 여지가 없습니다.`;
+    const scaleLbl = {'소규모':'20인 미만','중규모':'20–99인','대규모':'100인 이상'}[state.scale];
+    v.innerHTML = `⚠ 중대재해처벌법 <u>적용 대상</u>입니다 — 적용 근거: <b>사업 또는 사업장의 상시근로자 ${scaleLbl} 구간(5인 이상)</b> → 법 §3상 적용 제외(5인 미만)에 해당하지 않습니다. 공사금액(${COST_LABEL[c]})은 2024.1.27.부터 판단 기준이 아닙니다 (공사금액 제한 없음).`;
   } else {
     v.className='ccl-verdict off';
     v.innerHTML = `적용 제외 가능(상시근로자 5인 미만에 한함, 법 §3) — 단 5인 확인이 필요합니다.`;
