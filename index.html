@@ -263,6 +263,7 @@ main.wizard{padding:0 0 96px}
 .ccl-verdict{font-size:14px;font-weight:800;letter-spacing:-.01em;padding:12px 16px;border:2px solid;margin-bottom:12px}
 .ccl-verdict.on{border-color:var(--red);color:#9B2C2C;background:#F9DEDE}
 .ccl-verdict.off{border-color:var(--green);color:#1E5E3E;background:#E5F2EA}
+.ccl-verdict.chk2{border-color:var(--amber);color:var(--amber-ink);background:#FFF9EC}
 .ccl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:700px){.ccl-grid{grid-template-columns:1fr}}
 .ccl-item{border:1px solid var(--line);padding:12px 14px;background:#FDF2F2}
@@ -276,6 +277,13 @@ main.wizard{padding:0 0 96px}
 .post-item .pn{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--blue)}
 .post-item .pt{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
 .post-item .pd{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.cmp-card .cb{padding:14px 22px}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.cmp-tbl th{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line);background:#F7F9FB}
+.cmp-tbl td{padding:9px 10px;border-bottom:1px dashed var(--line);vertical-align:top}
+.cmp-tbl td.rl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-soft);width:110px}
+.cmp-tbl .delta{color:#9B2C2C;font-weight:700;font-size:11.5px}
+.cmp-note{font-size:11.5px;color:var(--ink-soft);margin-top:8px}
 .sheet-sum{display:flex;gap:0;border:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
 .sheet-sum .s{flex:1;min-width:120px;padding:10px 14px;border-right:1px solid var(--line)}
 .sheet-sum .s:last-child{border-right:none}
@@ -513,6 +521,10 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
                 <div class="k">확인이 더 필요한 사항</div><div class="v dim" id="whyOpen">-</div>
               </div>
             </div>
+          </div>
+          <div class="card cmp-card" style="grid-column:1/-1">
+            <div class="ct"><h4>같은 공사, 다른 작업 단계 — 비교 판정</h4><span class="mono">SCENARIO — COMPARE</span></div>
+            <div class="cb" id="cmpBody"></div>
           </div>
           <div class="card" style="grid-column:1/-1">
             <div class="ct"><h4>오늘의 조치 · 재점검표</h4><span class="mono">TODAY — ACTION SHEET</span></div>
@@ -1002,6 +1014,40 @@ function buildLegal(){
      <span><span class="lt">${r.t}<span class="lawref">${r.law}</span></span><span class="ld" style="display:block">${r.d}</span></span></div>`).join('');
 }
 
+/* ============ 개선2: 단계별 비교 시연 (같은 공사·같은 응답, 단계만 변경) ============ */
+function comparePhase(noItems, valid){
+  const cmp = $('#cmpBody'); if(!cmp) return;
+  const t = state.type;
+  const calc = (phase)=>{
+    const w = PHASE_BONUS[phase]||1.0;
+    const sw = state.scaleH===2?1.1:state.scaleH===1?1.0:0.9;
+    const maxSum = valid.reduce((a,x)=>a+x.s,0);
+    const riskSum = noItems.reduce((a,x)=>a+x.s,0);
+    const sc = maxSum? Math.min(100, Math.round(riskSum/maxSum*100*w*sw)) : 0;
+    let g,gn;
+    if(sc<10){g='A';gn='양호';}else if(sc<25){g='B';gn='보통';}else if(sc<45){g='C';gn='미흡';}else{g='D';gn='위험';}
+    const top = noItems.slice().sort((a,b)=>(b.s*(PHASE_BONUS[phase]||1))-(a.s*(PHASE_BONUS[phase]||1)))[0];
+    return {phase, w, sc, g, gn, top: top? top.q : '미흡 없음'};
+  };
+  const a = calc(state.phase);
+  const otherPhase = Object.keys(PHASE_BONUS).find(p=>p!==state.phase);
+  const b = calc(otherPhase);
+  const sameTop = a.top===b.top;
+  cmp.innerHTML = `
+    <table class="cmp-tbl">
+      <thead><tr><th></th><th>선택한 단계: ${a.phase}</th><th>비교 단계: ${otherPhase}</th></tr></thead>
+      <tbody>
+        <tr><td class="rl">가중치</td><td>×${a.w.toFixed(2)}</td><td>×${b.w.toFixed(2)}</td></tr>
+        <tr><td class="rl">점수</td><td><b>${a.sc}점</b></td><td><b>${b.sc}점</b>${a.sc!==b.sc?` <span class="delta">${b.sc-a.sc>0?'+':''}${b.sc-a.sc}</span>`:''}</td></tr>
+        <tr><td class="rl">등급</td><td><b>${a.g}(${a.gn})</b></td><td><b>${b.g}(${b.gn})</b>${a.g!==b.g?' <span class="delta">등급 변동</span>':''}</td></tr>
+        <tr><td class="rl">1순위 위험</td><td colspan="2">${sameTop
+          ? `<b>동일</b> — "${a.top.length>40?a.top.slice(0,40)+'…':a.top}" : 이 항목의 중요도(${noItems[0]? Math.max(...noItems.map(x=>x.s)):'-'})가 단계 가중과 무관하게 최상위라 1순위가 유지됩니다.`
+          : `<b>변동</b> — 단계 가중에 따라 1순위가 바뀝니다: ${b.top.length>40?b.top.slice(0,40)+'…':b.top}`}</td></tr>
+      </tbody>
+    </table>
+    <div class="cmp-note">같은 공사(${t.name})·같은 응답에서 <b>공사 단계만 바꿔 본 비교</b> — 단계 가중이 점수·등급에 어떻게 영향을 주는지 보여줍니다.</div>`;
+}
+
 /* ============ 개선1: 1위 항목 판정 근거 + 조건 미반영 점검 ============ */
 const PHASE_BONUS = {'주요공사(골조·굴착 등)':1.15,'착공준비·가설공사':1.0,'마감·마무리공사':0.9};
 function buildWhy(noItems, valid){
@@ -1074,16 +1120,21 @@ function bindSheet(){
 /* ============ 중대재해처벌법 판별 ============ */
 function buildCCL(){
   const c = state.cost, sc = state.scaleH;
-  const applied = (c==='p50'||c==='p120') || sc===2;   /* 공사금액 50억 이상 또는 상시근로자 100인 이상(50인 이상 구간 포함) */
+  /* 중대재해처벌법 §3: 상시근로자 5인 미만만 적용 제외 (2024.1.27.부터 공사금액 제한 없음) */
+  const applied = c!=='u20' || sc>=1;
   const v = $('#cclVerdict'), g = $('#cclGrid'), nt = $('#cclNote');
-  if(applied){
+  if(sc===0 && c==='u20'){
+    /* 소규모·저금액: 5인 미만 여부에 따라 판정 갈림 → 추가 확인 필요 */
+    v.className='ccl-verdict chk2';
+    v.innerHTML = `❓ <b>추가 확인 필요</b> — 상시근로자 <b>5인 이상</b>인지 확인하십시오. 중대재해처벌법은 2024.1.27.부터 공사금액·인원 제한 없이 <u>상시근로자 5인 미만</u>만 적용 제외됩니다 (법 §3). 5인 이상이면 이 현장도 적용 대상입니다.`;
+  } else if(applied){
     v.className='ccl-verdict on';
-    v.innerHTML = `⚠ 중대재해처벌법 <u>적용 대상 사업장</u>입니다 — 공사금액 50억 이상 또는 상시근로자 50인 이상 건설공사 (법 §2·§3)`;
+    v.innerHTML = `⚠ 중대재해처벌법 <u>적용 대상</u>입니다 — 상시근로자 5인 이상 사업 또는 사업장(공사금액 제한 없음, 2024.1.27. 시행, 법 §3). ${c!=='u20'?'공사금액 20억 이상이므로':'상시근로자 20인 이상이므로'} 의문의 여지가 없습니다.`;
   } else {
     v.className='ccl-verdict off';
-    v.innerHTML = `중대재해처벌법 직접 적용 대상 아님 (공사금액 50억 미만·근로자 50인 미만) — 단, <b>산업안전보건법상 처벌(징역·벌금) 및 산재보험 감액 등은 그대로 적용</b>됩니다.`;
+    v.innerHTML = `적용 제외 가능(상시근로자 5인 미만에 한함, 법 §3) — 단 5인 확인이 필요합니다.`;
   }
-  const items = applied ? [
+  const items = (applied || sc===0) ? [
     {t:'사망사고 발생 시', d:'사업주·경영책임자: <b>1년 이상 징역 또는 10억원 이하 벌금</b> (징역·벌금 병과 가능)', law:'중대재해처벌법 §4②'},
     {t:'부상·질병 중대재해 시', d:'<b>7년 이하 징역 또는 1억원 이하 벌금</b>', law:'중대재해처벌법 §4③'},
     {t:'법인(회사) 처벌', d:'법인에 <b>50억원 이하 벌금</b> — 양벌규정 적용 (개인과 회사 모두 처벌)', law:'중대재해처벌법 §11①'},
@@ -1097,7 +1148,7 @@ function buildCCL(){
   g.innerHTML = items.map(x=>`<div class="ccl-item"><div class="ci-t">${x.t}</div><div class="ci-d">${x.d}</div><span class="ci-law">근거: ${x.law}</span></div>`).join('');
   nt.innerHTML = applied
     ? '※ 본 판정은 선택 조건 기준의 사전 안내이며, 실제 적용 여부는 도급구조·하도급 체계·의무 위반 인과관계에 따라 최종 판단됩니다. 위 미흡 항목은 재판에서 안전보건확보의무 위반(과실) 입증의 직접 증거로 사용될 수 있습니다.'
-    : '※ 중대재해처벌법은 상시근로자 50인 이상 또는 건설공사 공사금액 50억 이상부터 적용됩니다. 공사 증액·인원 증가 시 재판정이 필요합니다.';
+    : '※ 중대재해처벌법은 상시근로자 5인 미만만 적용 제외(법 §3, 2024.1.27. 시행). "20인 미만" 선택 구간에는 4인과 5인이 함께 있으므로, 상시근로자 수를 별도 확인해야 적용 여부를 확정할 수 있습니다.';
 }
 
 /* ============ 사고 시 사후 조치 방향 ============ */
@@ -1203,7 +1254,7 @@ function buildReport(){
         <span class="body"><b>${a.f}</b> — 대상: ${a.q}<span class="cat">${a.ph} 공정 · ${CATS[a.c].name} · 중요도 ${a.s} — 즉시조치 권고</span></span></li>`;
     });
   }
-  buildLegal(); buildCCL(); buildPost(); buildWhy(noItems, valid); buildSheet(noItems); bindSheet();
+  buildLegal(); buildCCL(); buildPost(); buildWhy(noItems, valid); buildSheet(noItems); bindSheet(); comparePhase(noItems, valid);
   // 경보 배너
   const critNo5 = noItems.filter(x=>x.s===5).length;
   const banner = $('#alertBanner');
