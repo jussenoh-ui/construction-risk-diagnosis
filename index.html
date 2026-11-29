@@ -313,8 +313,11 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
 /* print */
 @media print{
   body{background:#fff}
-  header.site,footer.site,.hero,.wizard .step,.flow,.rp-foot,.cta{display:none!important}
+  .hazard,.admin-note,header.site,footer.site,.hero,.flow,.cta,.step-nav,.check-panel,.analyze{display:none!important}
+  .wizard .step{display:none!important}
+  #step4{display:block!important}
   .report{display:block!important;margin-top:0}
+  .page-break{break-before:page;page-break-before:always}
   .rp-head{background:#fff;color:var(--ink);border:2px solid var(--ink)}
   .rp-head .meta h3,.rp-head .meta p span,.grade .lbl b{color:var(--ink)}
   .rp-head .meta p{color:var(--ink-soft)}
@@ -551,7 +554,7 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
             <div class="ct"><h4>우선 개선조치</h4><span class="mono">PRIORITY — ACTIONS</span></div>
             <div class="cb"><ul class="act-list" id="actList"></ul></div>
           </div>
-          <div class="card" style="grid-column:1/-1">
+          <div class="card page-break" style="grid-column:1/-1">
             <div class="ct"><h4>중대재해처벌법 해당 여부 판정</h4><span class="mono" style="color:#D64545">CRIMINAL — LIABILITY</span></div>
             <div class="cb" style="padding-top:8px">
               <div class="ccl-verdict" id="cclVerdict"></div>
@@ -559,7 +562,7 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
               <div class="ccl-note" id="cclNote"></div>
             </div>
           </div>
-          <div class="card" style="grid-column:1/-1">
+          <div class="card page-break" style="grid-column:1/-1">
             <div class="ct"><h4>사고 발생 시 사후 조치 방향</h4><span class="mono">POST — INCIDENT</span></div>
             <div class="cb" style="padding-top:8px">
               <div class="post-grid" id="postGrid"></div>
