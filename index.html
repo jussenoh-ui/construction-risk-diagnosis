@@ -35,6 +35,14 @@ body{
   -webkit-font-smoothing:antialiased;line-height:1.55;word-break:keep-all;
 }
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.admin-note{background:#FFF9EC;border-bottom:1.5px solid #E8D6A8;color:var(--amber-ink);font-size:12.5px}
+.admin-note .in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.admin-note b.g{color:#9B2C2C}
+.admin-note ol{margin:6px 0 0 18px;padding:0}
+.admin-note ol li{margin:2px 0}
+.admin-note .close-x{margin-left:auto;background:none;border:1.5px solid #E8D6A8;color:var(--amber-ink);cursor:pointer;font-size:11px;font-weight:700;padding:4px 10px;flex:none}
+.admin-note .close-x:hover{background:#fff}
+.admin-note.min{display:none}
 .hazard{height:10px;background:repeating-linear-gradient(-45deg,#16263C 0 14px,#F5A800 14px 28px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
 
@@ -131,6 +139,17 @@ main.wizard{padding:0 0 96px}
 .prog .bar{width:140px;height:5px;background:var(--line);position:relative}
 .prog .bar i{position:absolute;inset:0;right:100%;background:var(--amber);transition:right .2s}
 .qlist{padding:8px 0}
+.memo-box{padding:14px 22px;border-bottom:1px solid var(--line);background:#F7F9FB}
+.memo-box .lab{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:8px}
+.memo-box textarea{width:100%;border:1px solid var(--line);padding:10px;font-family:var(--sans);font-size:13px;resize:vertical;border-radius:2px}
+.memo-box textarea:focus{outline:2px solid var(--amber);border-color:var(--ink)}
+.memo-box .mq{margin-top:10px;border-left:3px solid var(--amber);background:#fff;padding:10px 14px;font-size:13px}
+.memo-box .mq .mq-src{color:var(--amber-ink);font-weight:700;display:block;font-size:11.5px;margin-bottom:4px}
+.memo-box .mq .mq-q{display:block}
+.memo-box .mq .mq-act{margin-top:6px}
+.memo-box .mq .mq-act button{font-family:var(--sans);font-size:11.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;padding:5px 10px;cursor:pointer;margin-right:6px}
+.memo-box .mq .mq-act button.yes{border-color:var(--red);color:#9B2C2C}
+.memo-box .mq .mq-act button.no{border-color:var(--green);color:#1E5E3E}
 .phase-h{display:flex;justify-content:space-between;align-items:center;padding:11px 22px 9px;background:#F4F6F9;border-bottom:1px solid #E6EAF0;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--blue)}
 .phase-h .cnt{color:var(--ink-soft);font-size:9.5px}
 .legal-hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--line);background:#FFF9EC;font-size:12px;color:var(--amber-ink)}
@@ -173,6 +192,18 @@ main.wizard{padding:0 0 96px}
 /* ---------- report ---------- */
 .report{display:none;margin-top:34px}
 .report.show{display:block;animation:rise .4s ease}
+.why-card{border:1px solid var(--line);background:#fff}
+.why-card .cb{padding:18px 22px}
+.why-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.why-head .rk{font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;background:var(--red);padding:6px 12px;letter-spacing:.1em}
+.why-head .wt{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.why-rows{display:grid;grid-template-columns:130px 1fr;gap:0;border-top:1px solid var(--line)}
+@media(max-width:640px){.why-rows{grid-template-columns:1fr}}
+.why-rows .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;padding:11px 10px 11px 0;border-bottom:1px dashed var(--line)}
+.why-rows .v{font-size:13.5px;padding:11px 0;border-bottom:1px dashed var(--line);color:var(--ink)}
+.why-rows .v b{font-weight:700}
+.why-rows .v .q-ref{color:var(--blue);font-family:var(--mono);font-size:11px;margin-right:6px}
+.why-rows .v.dim{color:var(--ink-soft)}
 .alert-banner{background:#F9DEDE;border:1.5px solid var(--red);color:#9B2C2C;font-weight:700;font-size:13.5px;padding:12px 20px;margin-top:14px;letter-spacing:-.01em}
 .rp-head{background:var(--blue-deep);color:#fff;padding:30px 34px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .rp-head .meta .ey{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--amber)}
@@ -245,6 +276,20 @@ main.wizard{padding:0 0 96px}
 .post-item .pn{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--blue)}
 .post-item .pt{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
 .post-item .pd{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.sheet-sum{display:flex;gap:0;border:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.sheet-sum .s{flex:1;min-width:120px;padding:10px 14px;border-right:1px solid var(--line)}
+.sheet-sum .s:last-child{border-right:none}
+.sheet-sum .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink-soft)}
+.sheet-sum .n{font-size:18px;font-weight:800;margin-top:2px}
+.sheet-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.sheet-tbl th{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line);background:#F7F9FB}
+.sheet-tbl td{padding:10px;border-bottom:1px dashed var(--line);vertical-align:top}
+.sheet-tbl td.ri{font-weight:700}
+.sheet-tbl .chk{font-size:11.5px;padding:5px 9px;border:1.5px solid var(--line);background:#fff;cursor:pointer;margin:2px 4px 2px 0;font-family:var(--sans);font-weight:600}
+.sheet-tbl .chk.sel-mi{background:#F9DEDE;border-color:var(--red);color:#9B2C2C}
+.sheet-tbl .chk.sel-bo{background:#FBEAD0;border-color:#E07B39;color:#8A5E00}
+.sheet-tbl .chk.sel-ok{background:#E5F2EA;border-color:var(--green);color:#1E5E3E}
+.sheet-foot{font-size:11.5px;color:var(--ink-soft);margin-top:10px}
 .legal-note{font-size:13px;color:var(--ink-soft);padding:10px 14px;border:1px dashed var(--line);background:#F7F9FB;margin-bottom:12px}
 .legal-note b{color:var(--ink)}
 .legal-list{display:flex;flex-direction:column}
@@ -279,6 +324,17 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
 </style>
 </head>
 <body>
+<div class="admin-note" id="adminNote">
+  <div class="in">
+    <span style="font-weight:800">📌 GitHub Pages 업로드 안내</span>
+    <ol>
+      <li>이 페이지를 업데이트하실 때: GitHub 저장소에서 <b class="g">Add file → Upload files</b>로 파일을 올린 뒤, <b class="g">파일명을 정확히 <u>index.html</u></b>로 바꿔주세요.</li>
+      <li><b class="g">주의</b> — 파일명이 <b class="g">index.html.html</b> (확장자 2번) 이 되면 홈페이지가 흰 화면으로 나옵니다. <b>html이 딱 한 번만</b> 나오게 하세요: <span style="font-family:var(--mono);background:#fff;border:1px solid #E8D6A8;padding:1px 6px">index.html</span></li>
+      <li>저장 후 3~4분 뒤 <span style="font-family:var(--mono);background:#fff;border:1px solid #E8D6A8;padding:1px 6px">Ctrl + Shift + R</span> (강력 새로고침)으로 확인하세요.</li>
+    </ol>
+    <button class="close-x" id="noteClose">방문자용 화면으로 접기 ✕</button>
+  </div>
+</div>
 <div class="hazard"></div>
 <header class="site">
   <div class="wrap">
@@ -403,6 +459,11 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
           <div class="prog"><span id="progText">0 / 0</span><span class="bar"><i id="progBar"></i></span></div>
         </div>
         <div class="legal-hint" id="legalHint"></div>
+        <div class="memo-box">
+          <div class="lab">현장 메모 (자유서술 — 오늘 바뀐 작업 조건 등)</div>
+          <textarea id="siteMemo" rows="3" placeholder="예) 오전에 작업구간이 바뀌었고, 오후에는 다른 업체도 들어옵니다"></textarea>
+          <div id="memoQuestions"></div>
+        </div>
         <div class="qlist" id="qList"></div>
         <div class="panel-bottom">
           <span class="leg">작업공정 순서 점검 · 미흡 = <b>위험요소로 산정</b> (중요도 가중)</span>
@@ -438,6 +499,29 @@ footer.site .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
           </div>
         </div>
         <div class="rp-grid">
+          <div class="card why-card" style="grid-column:1/-1">
+            <div class="ct"><h4>오늘 먼저 확인할 위험 — 1위 항목의 판정 근거</h4><span class="mono">WHY — NO.1</span></div>
+            <div class="cb">
+              <div class="why-head"><span class="rk" id="whyRank">P-1</span><span class="wt" id="whyTitle">-</span></div>
+              <div class="why-rows">
+                <div class="k">현장 조건</div><div class="v" id="whyCond">-</div>
+                <div class="k">점검 응답</div><div class="v" id="whyResp">-</div>
+                <div class="k">판정 근거</div><div class="v" id="whyBasis">-</div>
+                <div class="k">확인이 더 필요한 사항</div><div class="v dim" id="whyOpen">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <div class="ct"><h4>오늘의 조치 · 재점검표</h4><span class="mono">TODAY — ACTION SHEET</span></div>
+            <div class="cb" style="padding-top:10px">
+              <div class="sheet-sum" id="sheetSum"></div>
+              <table class="sheet-tbl">
+                <thead><tr><th>우선 위험</th><th>오늘 할 일</th><th>담당자 · 기한</th><th>확인 근거</th><th>재점검 결과</th></tr></thead>
+                <tbody id="sheetBody"></tbody>
+              </table>
+              <div class="sheet-foot">조치 실행(완료)과 결과 확인(확인 완료)은 별도로 기록합니다 — 재점검 시에는 미흡·미확인 항목만 다시 불러와 점검하면 됩니다.</div>
+            </div>
+          </div>
           <div class="card">
             <div class="ct"><h4>종합 위험도 점수</h4><span class="mono">OVERALL — RISK</span></div>
             <div class="cb">
@@ -668,6 +752,8 @@ let currentItems = [];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
+$('#noteClose').addEventListener('click', ()=> $('#adminNote').classList.add('min'));
+
 /* ================= 1단계: 공사유형 ================= */
 const typeGrid = $('#typeGrid');
 TYPES.forEach((t,i)=>{
@@ -686,6 +772,47 @@ TYPES.forEach((t,i)=>{
   });
   typeGrid.appendChild(b);
 });
+
+/* ============ 개선3: 현장 메모 → 재확인 질문 도출 ============ */
+const MEMO_RULES = [
+  {kw:['구간','바뀌','변경','이동'], q:(m)=>`"${m}"라고 기록하셨습니다 — 기존 점검표에서 <b>다시 확인해야 할 작업구간은 어디입니까?</b> 구간 변경 시 위험성평가를 다시 실시했는지 확인이 필요합니다.`},
+  {kw:['업체','들어옴','투입','중복','동시'], q:(m)=>`"${m}"라고 기록하셨습니다 — <b>두 업체의 작업 시간이나 장소가 겹치는지</b> 확인하셨습니까? 중첩 작업 구간의 신호수·통제 계획을 점검하십시오.`},
+  {kw:['비','우천','강풍','바람','기상'], q:(m)=>`"${m}"라고 기록하셨습니다 — <b>작업한계 기상 기준(풍속·강우)을 초과해 작업을 중지할 조건</b>이 현장에 수립되어 있습니까?`},
+  {kw:['야간','연장','밤'], q:(m)=>`"${m}"라고 기록하셨습니다 — <b>야간 작업 조명·후방경보기·통행로</b>가 주간과 동일하게 확보되어 있습니까?`},
+  {kw:['신규','처음','첫'], q:(m)=>`"${m}"라고 기록하셨습니다 — <b>해당 작업이 처음이라면 투입 전 기초안전보건교육과 작업절차 안내</b>가 이루어졌습니까?`},
+  {kw:['사고','부상','이상','징후'], q:(m)=>`"${m}"라고 기록하셨습니다 — <b>작업 중지 후 원인 파악·재발방지 대책</b>이 수립되었습니까? 필요 시 즉시 관리감독자 보고가 필요합니다.`}
+];
+function analyzeMemo(){
+  const box = $('#memoQuestions'); box.innerHTML='';
+  const v = ($('#siteMemo').value||'').trim();
+  if(!v) return;
+  const found = new Set();
+  MEMO_RULES.forEach(r=>{
+    if(r.kw.some(k=>v.includes(k)) && !found.has(r.q)){
+      found.add(r.q);
+      const div = document.createElement('div');
+      div.className='mq';
+      div.innerHTML = `<span class="mq-src">⚡ AI 재확인 질문 (체크리스트에서 놓치기 쉬운 항목)</span><span class="mq-q">${r.q(v.length>40?v.slice(0,40)+'…':v)}</span>
+      <span class="mq-act"><button class="yes">아니오(다시 확인 필요)</button><button class="no">네(확인 완료)</button></span>`;
+      box.appendChild(div);
+      // AI 질문에 "아니오" → 해당 유형 최우선 문항을 미흡으로 자동 반영
+      div.querySelector('.yes').addEventListener('click', ()=>{
+        const firstNo = currentItems.findIndex(it=>it.s>=4);
+        if(firstNo>=0 && state.answers[firstNo]!=='no'){
+          const btn = $(`#qList .q:nth-of-type(${firstNo+1}) .ans button[data-a="no"]`) || document.querySelectorAll('#qList .q .ans button[data-a="no"]')[firstNo];
+          if(btn) btn.click();
+        }
+      });
+    }
+  });
+  if(!found.has) {} // noop
+  if(!box.children.length) box.innerHTML = '<div class="mq">메모에서 추가 확인이 필요한 조건이 발견되지 않았습니다. 더 구체적으로 적어주세요 (예: 작업구간 변경, 업체 투입, 기상변화 등)</div>';
+}
+let memoTimer=null;
+function bindMemo(){
+  const ta = $('#siteMemo'); if(!ta) return;
+  ta.addEventListener('input', ()=>{ clearTimeout(memoTimer); memoTimer=setTimeout(analyzeMemo, 600); });
+}
 
 /* ================= 단계 이동 ================= */
 function setFlow(n){
@@ -735,7 +862,7 @@ function buildChecklist(){
   state.answers = {};
   $('#step3Code').textContent = `${t.code} — ${t.name} · 중요도 TOP ${currentItems.length}`;
   $('#selInfo').innerHTML = `<span class="chip">${t.code}</span>${t.name} · ${state.role==='sub'?'하도급':'원도급'} · ${state.phase} · ${state.scale}현장 · ${({'u20':'20억 미만','p20':'20–50억','p50':'50–120억','p120':'120억+'})[state.cost]}`;
-  buildLegal(); renderLegalHint();
+  buildLegal(); renderLegalHint(); bindMemo();
   const list = $('#qList'); list.innerHTML='';
   const phases = [...new Set(currentItems.map(x=>x.ph))];
   let curPh = '';
@@ -872,6 +999,75 @@ function buildLegal(){
      <span><span class="lt">${r.t}<span class="lawref">${r.law}</span></span><span class="ld" style="display:block">${r.d}</span></span></div>`).join('');
 }
 
+/* ============ 개선1: 1위 항목 판정 근거 + 조건 미반영 점검 ============ */
+const PHASE_BONUS = {'주요공사(골조·굴착 등)':1.15,'착공준비·가설공사':1.0,'마감·마무리공사':0.9};
+function buildWhy(noItems, valid){
+  const t = state.type;
+  const ranked = noItems.slice().sort((a,b)=>b.s-a.s);
+  const top = ranked[0];
+  const wr = $('#whyRank'), wt = $('#whyTitle');
+  if(!top){
+    wr.style.background='var(--green)'; wr.textContent='CLEAR';
+    wt.textContent = '미흡 항목 없음 — 현행 관리체계 유지';
+    $('#whyCond').textContent = `${t.name} · ${state.phase} · ${state.scale} · ${COST_LABEL[state.cost]} · ${state.role==='sub'?'하도급':'원도급'}`;
+    $('#whyResp').textContent = '전 항목 이행 응답 — 판정을 바꾼 미흡 응답 없음';
+    $('#whyBasis').textContent = '응답된 위험요소가 없어 별도 순위 없음. 정기 재점검 주기 유지 권장';
+    $('#whyOpen').textContent = '해당없음으로 응답한 항목 중 실제 불필요가 맞는지 현장 담당자에게 확인 권장';
+    return;
+  }
+  wr.textContent='P-1'; wt.textContent = `${top.q}`;
+  $('#whyCond').innerHTML = `공종 <b>${t.name}</b> · 단계 <b>${state.phase}</b>(가중 ×${PHASE_BONUS[state.phase]}) · 규모 <b>${state.scale}</b> · <b>${COST_LABEL[state.cost]}</b> · <b>${state.role==='sub'?'하도급 수급인':'원도급'}</b>`;
+  const idx = currentItems.indexOf(top);
+  $('#whyResp').innerHTML = `<span class="q-ref">Q${String(idx+1).padStart(2,'0')}</span>"${top.q}" → <b style="color:#9B2C2C">미흡</b>`;
+  $('#whyBasis').innerHTML = `중대성 <b>${top.s}/5</b>(재해유형: ${CATS[top.c].name}) × 발생가능성 <b>${Math.min(5,1+Math.round(noItems.length/Math.max(1,valid.length)*5))}/5</b>(미흡 비율 기반) — 우선순위는 <b>중요도 → 사후조치 긴급도</b> 순으로 판정`;
+  const na = valid.filter(x=>x.a==='na');
+  $('#whyOpen').innerHTML = na.length
+    ? `해당없음 응답 ${na.length}건 중 확인 권고: ${na.slice(0,2).map(x=>`"${x.q}"`).join(' , ')} — 현장 담당자에게 "이 항목이 실제로 이 현장에 없는지" 질문`
+    : `"${top.f}" 조치 이행 사진·점검 기록 확보 여부를 현장 담당자에게 확인`;
+}
+
+/* ============ 개선2: 오늘의 조치 · 재점검표 ============ */
+let lastSheet = [];
+function buildSheet(noItems){
+  const top3 = noItems.slice().sort((a,b)=>b.s-a.s).slice(0,3);
+  const done0 = noItems.filter(x=>x.s>=4).length; // 초기 미확인 수
+  $('#sheetSum').innerHTML = `
+    <div class="s"><div class="k">처음 발견 항목</div><div class="n">${noItems.length}건</div></div>
+    <div class="s"><div class="k">확인 마친 항목</div><div class="n" style="color:var(--green)" id="doneCnt">0건</div></div>
+    <div class="s"><div class="k">아직 남은 항목</div><div class="n" style="color:#9B2C2C" id="remainCnt">${noItems.length}건</div></div>`;
+  lastSheet = top3.map(x=>({...x, status:'미확인'}));
+  renderSheet();
+}
+function renderSheet(){
+  const tb = $('#sheetBody'); tb.innerHTML='';
+  lastSheet.forEach((s,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="ri">${CATS[s.c].name} · 중요도 ${s.s}<br><span style="font-weight:400;font-size:12px">${s.q.length>38?s.q.slice(0,38)+'…':s.q}</span></td>
+      <td>${s.f}</td>
+      <td><input type="text" placeholder="담당자/기한" style="width:100%;border:1px solid var(--line);padding:6px;font-size:12px;font-family:var(--sans)"></td>
+      <td><input type="text" placeholder="사진·기록·메모" style="width:100%;border:1px solid var(--line);padding:6px;font-size:12px;font-family:var(--sans)"></td>
+      <td>
+        <button class="chk ${s.status==='미확인'?'sel-mi':''}" data-i="${i}" data-s="미확인">미확인</button>
+        <button class="chk ${s.status==='보완 필요'?'sel-bo':''}" data-i="${i}" data-s="보완 필요">보완 필요</button>
+        <button class="chk ${s.status==='확인 완료'?'sel-ok':''}" data-i="${i}" data-s="확인 완료">확인 완료</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+function bindSheet(){
+  $('#sheetBody').addEventListener('click', e=>{
+    const b = e.target.closest('.chk'); if(!b) return;
+    const i = +b.dataset.i; lastSheet[i].status = b.dataset.s;
+    playCheck();
+    renderSheet();
+    const done = lastSheet.filter(x=>x.status==='확인 완료').length;
+    const remain = lastSheet.length - done;
+    $('#doneCnt').textContent = done + '건';
+    $('#remainCnt').textContent = remain + '건';
+  });
+}
+
 /* ============ 중대재해처벌법 판별 ============ */
 function buildCCL(){
   const c = state.cost, sc = state.scaleH;
@@ -924,7 +1120,9 @@ function buildReport(){
   const noItems = valid.filter(x=>x.a==='no');
   const maxSum = valid.reduce((a,x)=>a+x.s,0);
   const riskSum = noItems.reduce((a,x)=>a+x.s,0);
-  const score = maxSum? Math.round(riskSum/maxSum*100) : 0;
+  const phaseW = PHASE_BONUS[state.phase] || 1.0;          /* 현장조건(공사단계) 가중치 반영 */
+  const scaleW = state.scaleH===2?1.1:state.scaleH===1?1.0:0.9; /* 규모 가중치 */
+  const score = maxSum? Math.min(100, Math.round(riskSum/maxSum*100*phaseW*scaleW)) : 0;
   // 등급
   let g,gn,gd;
   if(score<10){g='A';gn='양호';gd='현행 관리상태 유지';}
@@ -1002,7 +1200,7 @@ function buildReport(){
         <span class="body"><b>${a.f}</b> — 대상: ${a.q}<span class="cat">${a.ph} 공정 · ${CATS[a.c].name} · 중요도 ${a.s} — 즉시조치 권고</span></span></li>`;
     });
   }
-  buildLegal(); buildCCL(); buildPost();
+  buildLegal(); buildCCL(); buildPost(); buildWhy(noItems, valid); buildSheet(noItems); bindSheet();
   // 경보 배너
   const critNo5 = noItems.filter(x=>x.s===5).length;
   const banner = $('#alertBanner');
